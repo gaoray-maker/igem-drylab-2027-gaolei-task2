@@ -1,0 +1,9 @@
+PDB  preprocessing summary
+cutoff = 5.0 A (heavy atoms only)
+
+1EMA:  1739 atoms kept,  26 contact residues, minDist range 1.33-4.87 A
+   A:LEU42(4.13), A:LEU44(4.73), A:PHE46(4.39), A:LEU60(4.87), A:VAL61(2.78), A:THR62(2.79), A:THR63(3.33), A:PHE64(1.33) ...
+1M17:  2526 atoms kept,  20 contact residues, minDist range 2.70-4.73 A
+   A:LEU694(3.27), A:GLY695(4.50), A:VAL702(4.19), A:ALA719(3.31), A:LYS721(3.70), A:GLU738(3.81), A:MET742(4.63), A:LEU764(3.43) ...
+1BRS:  1557 atoms kept,  41 contact residues, minDist range 2.50-4.98 A
+   A:LYS27(2.95), A:TRP35(3.91), A:ALA37(3.42), A:SER38(3.50), A:ILE55(4.90), A:PHE56(3.51), A:SER57(4.51), A:ASN58(3.70) ...

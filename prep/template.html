@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structure Atlas — JLU-CP iGEM 2027</title>
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --surface-2:#fafbfc;
+  --ink:#17212c; --muted:#6c7885; --faint:#9aa5b1;
+  --line:#e3e8ed; --line-2:#d3dae1;
+  --protein:#8a97a6; --protein-2:#6d7d8f;
+  --target:#d98b2b; --contact:#1f8a7d; --accent:#2b6cb0;
+  --shadow:0 1px 2px rgba(23,33,44,.05),0 8px 24px rgba(23,33,44,.04);
+}
+html.theme-cvd{
+  --protein:#0072B2; --protein-2:#00508a;
+  --target:#E69F00; --contact:#009E73; --accent:#334488;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;
+  font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer}
+.app{display:flex;flex-direction:column;height:100vh;min-height:560px}
+
+.topbar{
+  display:flex;align-items:center;gap:16px;
+  padding:0 20px;height:58px;flex:0 0 58px;
+  background:var(--surface);border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand .mark{font-size:15px;font-weight:600;letter-spacing:-.2px;white-space:nowrap}
+.brand .sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .spacer{flex:1}
+.tb-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  height:32px;padding:0 12px;border:1px solid var(--line-2);
+  background:var(--surface);color:var(--ink);border-radius:8px;
+  font-size:12px;transition:background .14s,border-color .14s,transform .14s;
+}
+.tb-btn:hover{background:var(--surface-2);border-color:var(--faint)}
+.tb-btn:active{transform:translateY(1px)}
+.tb-btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tb-btn.primary:hover{opacity:.88}
+.tb-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.7}
+
+.body{flex:1;display:flex;min-height:0}
+.sidebar{
+  width:302px;flex:0 0 302px;background:var(--surface);
+  border-right:1px solid var(--line);overflow-y:auto;padding:18px 16px 28px;
+}
+.sidebar::-webkit-scrollbar{width:8px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px}
+.sec{margin-bottom:20px}
+.sec-title{
+  font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 9px 2px;
+}
+.card{
+  display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 11px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface);
+  transition:border-color .14s,background .14s,box-shadow .14s;
+}
+.card:hover{border-color:var(--faint);background:var(--surface-2)}
+.card.active{border-color:var(--accent);background:var(--surface-2);box-shadow:inset 3px 0 0 var(--accent)}
+.card .id{font-size:12px;font-weight:600;letter-spacing:.02em}
+.card .nm{font-size:11.5px;color:var(--muted);margin-top:1px}
+.card .meta{font-size:10.5px;color:var(--faint);margin-top:5px}
+
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:5px}
+select{
+  width:100%;height:32px;padding:0 9px;border:1px solid var(--line-2);border-radius:8px;
+  background:var(--surface);color:var(--ink);font-size:12px;outline:none;
+}
+select:focus{border-color:var(--accent)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.toggle{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;
+  font-size:12px;cursor:pointer;transition:background .14s;
+}
+.toggle:hover{background:var(--surface-2)}
+.switch{width:30px;height:17px;border-radius:10px;background:var(--line-2);position:relative;transition:background .16s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .16s}
+.toggle.on .switch{background:var(--accent)}
+.toggle.on .switch::after{transform:translateX(13px)}
+
+.legend{display:flex;flex-direction:column;gap:7px}
+.legend div{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--muted)}
+.sw{width:12px;height:12px;border-radius:3px;flex:0 0 12px}
+
+.contacts{max-height:210px;overflow-y:auto;border:1px solid var(--line);border-radius:9px}
+.contacts::-webkit-scrollbar{width:7px}
+.contacts::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:8px}
+.contact{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 9px;border-bottom:1px solid var(--line);font-size:11.5px;cursor:pointer;
+  transition:background .12s;
+}
+.contact:last-child{border-bottom:none}
+.contact:hover{background:var(--surface-2)}
+.contact .nm{font-variant-numeric:tabular-nums}
+.contact .d{color:var(--faint);font-variant-numeric:tabular-nums}
+.empty{padding:12px;color:var(--faint);font-size:11.5px}
+
+.stage{position:relative;flex:1;min-width:0;background:var(--bg)}
+#viewer{position:absolute;inset:0}
+#viewer canvas{display:block}
+
+.hud{
+  position:absolute;left:18px;top:18px;pointer-events:none;
+  display:flex;flex-direction:column;gap:2px;
+  background:rgba(255,255,255,.86);border:1px solid var(--line);
+  border-radius:10px;padding:10px 13px;backdrop-filter:blur(6px);
+}
+.hud .t{font-size:12.5px;font-weight:600}
+.hud .s{font-size:11px;color:var(--muted)}
+
+.stage-tools{
+  position:absolute;right:18px;top:18px;display:flex;gap:7px;
+}
+.tool{
+  height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:8px;
+  background:rgba(255,255,255,.9);color:var(--ink);font-size:11.5px;
+  transition:background .14s,border-color .14s;
+}
+.tool:hover{background:#fff;border-color:var(--faint)}
+.tool.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.tip{
+  position:absolute;left:18px;bottom:16px;pointer-events:none;
+  font-size:11px;color:var(--muted);background:rgba(255,255,255,.8);
+  border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+}
+
+.popup{
+  position:absolute;right:18px;bottom:16px;width:230px;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:11px;
+  box-shadow:var(--shadow);padding:12px 13px;
+}
+.popup.hidden{display:none}
+.popup .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.popup .h b{font-size:12.5px}
+.popup .x{border:none;background:none;color:var(--faint);font-size:16px;line-height:1;padding:0 2px}
+.popup .kv{display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;border-top:1px solid var(--line)}
+.popup .kv span:first-child{color:var(--muted)}
+.popup .kv span:last-child{font-variant-numeric:tabular-nums}
+
+.toast{
+  position:absolute;left:50%;top:18px;transform:translate(-50%,-8px);
+  background:var(--ink);color:#fff;font-size:11.5px;padding:7px 13px;border-radius:8px;
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:980px){
+  .body{flex-direction:column}
+  .sidebar{width:100%;flex:0 0 auto;max-height:44vh;border-right:none;border-top:1px solid var(--line);order:2}
+  .stage{order:1;min-height:52vh}
+  .contacts{max-height:150px}
+  .brand .sub{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">Structure Atlas</span>
+      <span class="sub">蛋白质结构 · 接触残基可视化 / JLU-CP iGEM 2027</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="tb-btn" id="themeBtn" title="切换配色"><span class="dot"></span><span id="themeLabel">默认配色</span></button>
+    <button class="tb-btn" id="measureBtn" title="测量两个原子间距离">测距</button>
+    <button class="tb-btn primary" id="exportBtn">导出图像</button>
+  </header>
+
+  <div class="body">
+    <aside class="sidebar">
+      <div class="sec">
+        <p class="sec-title">结构 / Structures</p>
+        <div id="cards"></div>
+      </div>
+
+      <div class="sec">
+        <p class="sec-title">显示 / Representation</p>
+        <div class="field">
+          <label for="proteinSel">蛋白质主样式</label>
+          <select id="proteinSel">
+            <option value="cartoon">Cartoon 卡通</option>
+            <option value="stick">Stick 棒状</option>
+            <option value="ballstick">Ball-and-stick 球棍</option>
+            <option value="sphere">Space-filling 空间填充</option>
+            <option value="line">Wireframe 线框</option>
+            <option value="surface">Surface 半透明表面</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="targetSel">高亮目标样式（可组合）</label>
+          <select id="targetSel">
+            <option value="ballstick">Ball-and-stick 球棍</option>
+            <option value="stick">Stick 棒状</option>
+            <option value="sphere">Space-filling 空间填充</option>
+            <option value="line">Wireframe 线框</option>
+          </select>
+        </div>
+        <div class="toggle on" id="contactToggle"><span>高亮接触残基</span><span class="switch"></span></div>
+        <div class="toggle on" id="labelToggle"><span>显示残基标签</span><span class="switch"></span></div>
+      </div>
+
+      <div class="sec">
+        <p class="sec-title">图例 / Legend</p>
+        <div class="legend">
+          <div><span class="sw" style="background:var(--protein)"></span>蛋白质骨架</div>
+          <div><span class="sw" style="background:var(--target)"></span><span id="legendTarget">高亮目标</span></div>
+          <div><span class="sw" style="background:var(--contact)"></span>5 Å 内接触残基</div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <p class="sec-title">接触残基 / Contacts (5 Å)</p>
+        <div class="contacts" id="contactList"></div>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div id="viewer"></div>
+      <div class="hud">
+        <span class="t" id="hudTitle">1EMA · GFP</span>
+        <span class="s" id="hudSub">—</span>
+      </div>
+      <div class="stage-tools">
+        <button class="tool" id="resetBtn">重置视角</button>
+      </div>
+      <div class="tip">左键旋转 · 滚轮缩放 · 中键/右键平移 · 点击残基查看详情</div>
+      <div class="popup hidden" id="popup">
+        <div class="h"><b id="popTitle">残基</b><button class="x" id="popClose">×</button></div>
+        <div id="popBody"></div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+</div>
+
+<script>/*__INLINE_3DMOL__*/</script>
+<script>const DATA = /*__INLINE_DATA__*/;</script>
+<script>
+(function(){
+  "use strict";
+
+  var PALETTES = {
+    default:{protein:"#8a97a6",protein2:"#6d7d8f",target:"#d98b2b",contact:"#1f8a7d",bg:0xf4f6f8,ink:"#17212c"},
+    cvd:{protein:"#0072B2",protein2:"#00508a",target:"#E69F00",contact:"#009E73",bg:0xf4f6f8,ink:"#17212c"}
+  };
+
+  var state = {
+    id:"1EMA", protein:"cartoon", target:"ballstick",
+    contacts:true, labels:true, theme:"default",
+    measure:false, picks:[], surfacePromise:null
+  };
+
+  var el = function(id){ return document.getElementById(id); };
+  var viewer = $3Dmol.createViewer(el("viewer"), {backgroundColor:PALETTES.default.bg});
+  var toastTimer = null;
+
+  function C(){ return PALETTES[state.theme]; }
+
+  function toast(msg){
+    var t = el("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1700);
+  }
+
+  function targetSelection(id){
+    if(id === "1EMA") return {resn:"CRO"};
+    if(id === "1M17") return {resn:"AQ4"};
+    return null;
+  }
+
+  function contactLabel(c){
+    return (state.id === "1BRS" ? c.chain + ":" : "") + c.resn + c.resi;
+  }
+
+  function styleSpec(rep, color, opacity){
+    switch(rep){
+      case "cartoon":   return {cartoon:{color:color, opacity:opacity||1}};
+      case "stick":     return {stick:{radius:0.16, color:color, opacity:opacity||1}};
+      case "ballstick": return {stick:{radius:0.13, color:color, opacity:opacity||1},
+                                sphere:{scale:0.26, color:color, opacity:opacity||1}};
+      case "sphere":    return {sphere:{scale:1.0, color:color, opacity:opacity||1}};
+      case "line":      return {line:{color:color, opacity:opacity||1}};
+      default:          return {cartoon:{color:color}};
+    }
+  }
+
+  function applyScene(){
+    var d = DATA[state.id], c = C();
+    viewer.clear();
+    viewer.setBackgroundColor(c.bg, 1);
+    viewer.addModel(d.pdbText, "pdb");
+
+    // Base representation. 1BRS uses two distinct but related protein tones.
+    if(state.protein === "surface"){
+      if(state.id === "1BRS"){
+        viewer.setStyle({chain:"A"}, {cartoon:{color:c.protein, opacity:0.25}});
+        viewer.setStyle({chain:"D"}, {cartoon:{color:c.protein2, opacity:0.25}});
+      }else{
+        viewer.setStyle({}, {cartoon:{color:c.protein, opacity:0.25}});
+      }
+      try{
+        var p = viewer.addSurface($3Dmol.SurfaceType.VDW,
+                                  {opacity:0.38, color:c.protein}, {});
+        state.surfacePromise = p;
+        if(p && typeof p.then === "function") p.then(function(){ viewer.render(); });
+      }catch(e){ /* surface unsupported: cartoon fallback already visible */ }
+    }else if(state.id === "1BRS"){
+      viewer.setStyle({chain:"A"}, styleSpec(state.protein, c.protein));
+      viewer.setStyle({chain:"D"}, styleSpec(state.protein, c.protein2));
+    }else{
+      viewer.setStyle({}, styleSpec(state.protein, c.protein));
+    }
+
+    // Highlight target (ligand / chromophore) in its own style = combinable.
+    var ts = targetSelection(state.id);
+    if(ts) viewer.addStyle(ts, styleSpec(state.target, c.target));
+
+    // Contact residues: stick highlight + labels.
+    if(state.contacts){
+      d.contacts.forEach(function(ct){
+        var sel = {chain:ct.chain, resi:ct.resi, resn:ct.resn};
+        viewer.addStyle(sel, {stick:{radius:0.22, color:c.contact}});
+        if(state.labels){
+          viewer.addLabel(contactLabel(ct), {
+            position:{x:ct.pos.x, y:ct.pos.y, z:ct.pos.z},
+            fontSize:11, fontColor:"#ffffff", backgroundColor:c.contact,
+            backgroundOpacity:0.92, showBackground:true, inFront:true,
+            font:"sans-serif", padding:3, borderThickness:0
+          });
+        }
+      });
+    }
+
+    viewer.setClickable({}, true, onAtomClick);
+    viewer.zoomTo();
+    viewer.render();
+  }
+
+  function findContact(atom){
+    var d = DATA[state.id];
+    for(var i=0;i<d.contacts.length;i++){
+      var ct = d.contacts[i];
+      if(ct.chain === atom.chain && ct.resn === atom.resn &&
+         String(ct.resi) === String(atom.resi)) return ct;
+    }
+    return null;
+  }
+
+  function showPopup(title, rows){
+    el("popTitle").textContent = title;
+    el("popBody").innerHTML = rows.map(function(r){
+      return '<div class="kv"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';
+    }).join("");
+    el("popup").classList.remove("hidden");
+  }
+
+  function onAtomClick(atom){
+    if(!atom) return;
+
+    if(state.measure){
+      var pt = {x:atom.x, y:atom.y, z:atom.z};
+      state.picks.push({pt:pt, atom:atom});
+      if(state.picks.length === 1){
+        toast("已选第一个原子，请点击第二个");
+      }else{
+        var a = state.picks[0], b = state.picks[1];
+        var dx=a.pt.x-b.pt.x, dy=a.pt.y-b.pt.y, dz=a.pt.z-b.pt.z;
+        var dist = Math.sqrt(dx*dx+dy*dy+dz*dz);
+        try{
+          viewer.addLine({start:a.pt, end:b.pt, color:C().target});
+          viewer.addLabel(dist.toFixed(2)+" Å", {
+            position:{x:(a.pt.x+b.pt.x)/2, y:(a.pt.y+b.pt.y)/2, z:(a.pt.z+b.pt.z)/2},
+            fontSize:12, fontColor:"#ffffff", backgroundColor:C().target,
+            backgroundOpacity:0.95, showBackground:true, inFront:true, padding:4
+          });
+          viewer.render();
+        }catch(e){}
+        showPopup("原子间距离", [
+          ["原子 1", a.atom.resn+a.atom.resi+" "+a.atom.atom],
+          ["原子 2", b.atom.resn+b.atom.resi+" "+b.atom.atom],
+          ["距离", dist.toFixed(2)+" Å"]
+        ]);
+        state.picks = [];
+        setMeasure(false);
+      }
+      return;
+    }
+
+    var ct = findContact(atom);
+    var rows = [
+      ["链", atom.chain || "—"],
+      ["残基", atom.resn + " " + atom.resi],
+      ["原子", atom.atom + " (" + (atom.elem || "?") + ")"]
+    ];
+    if(ct){
+      rows.push(["到目标最小距离", ct.minDist.toFixed(2) + " Å"]);
+      rows.push(["状态", "接触残基（≤ 5 Å）"]);
+    }else{
+      rows.push(["状态", "非接触残基"]);
+    }
+    showPopup(atom.resn + " " + atom.resi, rows);
+  }
+
+  function setMeasure(on){
+    state.measure = on;
+    state.picks = [];
+    el("measureBtn").classList.toggle("on", on);
+    if(on){ toast("测距模式：依次点击两个原子"); }
+  }
+
+  function renderSidebar(){
+    var d = DATA[state.id];
+    el("cards").innerHTML = Object.keys(DATA).map(function(id){
+      var s = DATA[id];
+      return '<button class="card'+(id===state.id?" active":"")+'" data-id="'+id+'">'+
+             '<div class="id">'+id+' <span style="color:var(--faint);font-weight:400">· '+s.contacts.length+' contacts</span></div>'+
+             '<div class="nm">'+s.name+'</div>'+
+             '<div class="meta">'+s.desc+'</div></button>';
+    }).join("");
+
+    el("hudTitle").textContent = state.id + " · " + d.name.split(" ")[0];
+    el("hudSub").textContent = d.contacts.length + " contact residues · target: " + d.targetLabel;
+    el("legendTarget").textContent = d.targetLabel;
+
+    if(!d.contacts.length){
+      el("contactList").innerHTML = '<div class="empty">无接触残基</div>';
+    }else{
+      el("contactList").innerHTML = d.contacts.map(function(c){
+        return '<div class="contact" data-chain="'+c.chain+'" data-resi="'+c.resi+'" data-resn="'+c.resn+'">'+
+               '<span class="nm">'+contactLabel(c)+'</span>'+
+               '<span class="d">'+c.minDist.toFixed(2)+' Å</span></div>';
+      }).join("");
+    }
+  }
+
+  function switchStructure(id){
+    if(!DATA[id]) return;
+    state.id = id;
+    el("popup").classList.add("hidden");
+    renderSidebar();
+    applyScene();
+    toast("已切换到 " + id);
+  }
+
+  // ---- wiring ----
+  el("cards").addEventListener("click", function(e){
+    var b = e.target.closest(".card"); if(b) switchStructure(b.getAttribute("data-id"));
+  });
+  el("contactList").addEventListener("click", function(e){
+    var r = e.target.closest(".contact"); if(!r) return;
+    viewer.zoomTo({chain:r.getAttribute("data-chain"),
+                   resi:Number(r.getAttribute("data-resi")),
+                   resn:r.getAttribute("data-resn")}, 500);
+    viewer.render();
+  });
+  el("proteinSel").addEventListener("change", function(e){ state.protein=e.target.value; applyScene(); });
+  el("targetSel").addEventListener("change", function(e){ state.target=e.target.value; applyScene(); });
+
+  function bindToggle(nodeId, key){
+    el(nodeId).addEventListener("click", function(){
+      state[key] = !state[key];
+      el(nodeId).classList.toggle("on", state[key]);
+      applyScene();
+    });
+  }
+  bindToggle("contactToggle", "contacts");
+  bindToggle("labelToggle", "labels");
+
+  el("themeBtn").addEventListener("click", function(){
+    state.theme = state.theme === "default" ? "cvd" : "default";
+    document.documentElement.classList.toggle("theme-cvd", state.theme === "cvd");
+    el("themeLabel").textContent = state.theme === "cvd" ? "色盲友好" : "默认配色";
+    applyScene();
+    toast(state.theme === "cvd" ? "已切换色盲友好配色" : "已切换默认配色");
+  });
+
+  el("measureBtn").addEventListener("click", function(){ setMeasure(!state.measure); });
+  el("resetBtn").addEventListener("click", function(){ viewer.zoomTo(); viewer.render(); });
+  el("popClose").addEventListener("click", function(){ el("popup").classList.add("hidden"); });
+
+  el("exportBtn").addEventListener("click", function(){
+    var finish = function(){
+      try{
+        var uri = viewer.pngURI();
+        var a = document.createElement("a");
+        a.href = uri; a.download = "structure-atlas-" + state.id + ".png";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        toast("已导出当前视口");
+      }catch(e){ toast("导出失败：" + e.message); }
+    };
+    if(state.surfacePromise && typeof state.surfacePromise.then === "function"){
+      state.surfacePromise.then(finish);
+    }else{ finish(); }
+  });
+
+  window.addEventListener("resize", function(){ viewer.resize(); });
+
+  // ---- boot ----
+  // Optional local query/hash parameters, used only to reproduce screenshots.
+  // They trigger no network request and do not change the default file:// view.
+  try{
+    var raw = location.search || String(location.hash || "").replace(/^#/, "");
+    var q = new URLSearchParams(raw);
+    if(q.get("id") && DATA[q.get("id")]) state.id = q.get("id");
+    if(["cartoon","stick","ballstick","sphere","line","surface"].indexOf(q.get("protein")) >= 0)
+      state.protein = q.get("protein");
+    if(["ballstick","stick","sphere","line"].indexOf(q.get("target")) >= 0)
+      state.target = q.get("target");
+    if(q.get("theme") === "cvd") state.theme = "cvd";
+  }catch(e){}
+
+  document.documentElement.classList.toggle("theme-cvd", state.theme === "cvd");
+  el("themeLabel").textContent = state.theme === "cvd" ? "色盲友好" : "默认配色";
+  el("proteinSel").value = state.protein;
+  el("targetSel").value = state.target;
+  renderSidebar();
+  applyScene();
+})();
+</script>
+</body>
+</html>
