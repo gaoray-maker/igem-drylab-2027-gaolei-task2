@@ -1,8 +1,5 @@
 # Structure Atlas — JLU-CP iGEM 2027 · Task 2
 
-交互式蛋白质结构可视化网页。**单个 `index.html`，双击即可打开，完全离线。**
-
-> 提交前请把目录/仓库名中的 `yourname` 换成你的拼音姓名。`index.html` 内部不含姓名占位，无需改动。
 
 ## 1. 如何打开
 
